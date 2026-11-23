@@ -118,7 +118,6 @@ const EditDialog = forwardRef<
             <textarea
               lang="ja"
               value={currentEditTarget.q}
-              autoFocus
               onChange={(e) =>
                 onChange({ ...currentEditTarget, modified: true, q: e.target.value as Question })
               }

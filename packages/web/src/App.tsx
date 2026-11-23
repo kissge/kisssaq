@@ -83,6 +83,7 @@ function App() {
     const flag = questions[id]?.[5] ?? null;
     setCurrentEditTarget({ q, a, f, g, c, flag, id, modified: false, isNew });
     editDialogRef.current?.showModal();
+    setTimeout(() => editDialogRef.current?.querySelector("textarea")?.focus(), 100);
   }
 
   const searchRegExp = new RegExp(RegExp.escape(searchKeyword), "i");
