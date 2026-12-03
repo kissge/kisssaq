@@ -59,7 +59,7 @@ importers:
         version: 5.5.11
       kisscsvimport:
         specifier: github:kissge/kissqlib#path:packages/kisscsvimport
-        version: https://codeload.github.com/kissge/kissqlib/tar.gz/b75465e3a28d13fe2df5994d7831087b3d5f4694#path:packages/kisscsvimport
+        version: https://codeload.github.com/kissge/kissqlib/tar.gz/3e2fc67aaae9e6d165b1dc6d1a8894ff26d1621c#path:packages/kisscsvimport
       kissunlocklib:
         specifier: github:kissge/kissqlib#path:packages/kissunlocklib
         version: https://codeload.github.com/kissge/kissqlib/tar.gz/80678a1e6e87ede3e3635d1812382cb7b5a5635a#path:packages/kissunlocklib
@@ -2549,8 +2549,8 @@ packages:
   keyv@4.5.4:
     resolution: {integrity: sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==}
 
-  kisscsvimport@https://codeload.github.com/kissge/kissqlib/tar.gz/b75465e3a28d13fe2df5994d7831087b3d5f4694#path:packages/kisscsvimport:
-    resolution: {gitHosted: true, integrity: sha512-6x3f/Pytxd0G0EvNPAkQbwa2CRTIYOicA+gtxV3Ap+xqSrjLX4aDInJVg1fcpwFA+ewalqeK9i/VvLtEp3amog==, path: packages/kisscsvimport, tarball: https://codeload.github.com/kissge/kissqlib/tar.gz/b75465e3a28d13fe2df5994d7831087b3d5f4694}
+  kisscsvimport@https://codeload.github.com/kissge/kissqlib/tar.gz/3e2fc67aaae9e6d165b1dc6d1a8894ff26d1621c#path:packages/kisscsvimport:
+    resolution: {gitHosted: true, integrity: sha512-cm21047LREA1eczNrrJesQWPlKvflLQPgyZR0fm5hBlGNUH5WXewe14K8Hs7scKooxGpWP+36PRRL+ptfyTZcQ==, path: packages/kisscsvimport, tarball: https://codeload.github.com/kissge/kissqlib/tar.gz/3e2fc67aaae9e6d165b1dc6d1a8894ff26d1621c}
     version: 0.0.0
 
   kissunlocklib@https://codeload.github.com/kissge/kissqlib/tar.gz/80678a1e6e87ede3e3635d1812382cb7b5a5635a#path:packages/kissunlocklib:
@@ -5889,7 +5889,7 @@ snapshots:
     dependencies:
       json-buffer: 3.0.1
 
-  kisscsvimport@https://codeload.github.com/kissge/kissqlib/tar.gz/b75465e3a28d13fe2df5994d7831087b3d5f4694#path:packages/kisscsvimport:
+  kisscsvimport@https://codeload.github.com/kissge/kissqlib/tar.gz/3e2fc67aaae9e6d165b1dc6d1a8894ff26d1621c#path:packages/kisscsvimport:
     dependencies:
       json-2-csv: 5.6.0
       lit: 3.3.3
