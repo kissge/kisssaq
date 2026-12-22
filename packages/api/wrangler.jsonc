@@ -11,6 +11,12 @@
       "migrations_dir": "migrations",
     },
   ],
+  "r2_buckets": [
+    {
+      "binding": "Bucket",
+      "bucket_name": "kisssaq",
+    },
+  ],
   "vars": {
     "ALLOWED_ORIGINS": "http://localhost:5173",
   },

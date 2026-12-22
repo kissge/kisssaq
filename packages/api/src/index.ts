@@ -24,6 +24,27 @@ const databaseSchema = z.object({
   g: z.array(z.string()),
 });
 
+type Database = z.infer<typeof databaseSchema>;
+
+function objectKey(userID: string): string {
+  return `questions/${userID}.json`;
+}
+
+function parseDatabase(json: string): Database {
+  let rawDatabase: unknown;
+  try {
+    rawDatabase = JSON.parse(json);
+  } catch {
+    throw new HTTPException(500, { message: "Corrupted data" });
+  }
+
+  const database = databaseSchema.safeParse(rawDatabase);
+  if (!database.success) {
+    throw new HTTPException(500, { message: "Corrupted data" });
+  }
+  return database.data;
+}
+
 function getJSTNow(): string {
   return new Date().toLocaleString("sv-SE", {
     timeZone: "Asia/Tokyo",
@@ -45,6 +66,20 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
   .get("/question/:id", async (c) => {
     const id = c.req.param("id");
 
+    const object = await c.env.Bucket.get(objectKey(id));
+    if (object) {
+      const updatedAt = object.customMetadata?.updatedAt;
+      if (!updatedAt) {
+        throw new HTTPException(500, { message: "Corrupted data" });
+      }
+      return c.json({
+        db: parseDatabase(await object.text()),
+        /** yyyy-MM-dd hh:mm:ss */
+        updatedAt,
+      });
+    }
+
+    // Fallback for data saved before the move to R2 (stored in D1).
     const row = await c.env.Database.prepare(
       "SELECT db_json, updated_at FROM questions WHERE user_id = ?",
     )
@@ -55,20 +90,20 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
       throw new HTTPException(404, { message: "Not found" });
     }
 
-    let rawDatabase: unknown;
-    try {
-      rawDatabase = JSON.parse(row.db_json);
-    } catch {
-      throw new HTTPException(500, { message: "Corrupted data" });
-    }
+    const db = parseDatabase(row.db_json);
 
-    const database = databaseSchema.safeParse(rawDatabase);
-    if (!database.success) {
-      throw new HTTPException(500, { message: "Corrupted data" });
-    }
+    // Copy the legacy data to R2 so that later reads are served from R2.
+    c.executionCtx.waitUntil(
+      c.env.Bucket.put(objectKey(id), JSON.stringify(db), {
+        httpMetadata: { contentType: "application/json" },
+        customMetadata: { updatedAt: row.updated_at },
+        // Do not overwrite data that was saved in the meantime.
+        onlyIf: { etagDoesNotMatch: "*" },
+      }),
+    );
 
     return c.json({
-      db: database.data,
+      db,
       /** yyyy-MM-dd hh:mm:ss */
       updatedAt: row.updated_at,
     });
@@ -86,15 +121,10 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
       const body = c.req.valid("json");
 
       const updatedAt = getJSTNow();
-      await c.env.Database.prepare(
-        `INSERT INTO questions (user_id, db_json, updated_at)
-       VALUES (?, ?, ?)
-       ON CONFLICT(user_id) DO UPDATE SET
-         db_json = excluded.db_json,
-         updated_at = excluded.updated_at`,
-      )
-        .bind(id, JSON.stringify(body.db), updatedAt)
-        .run();
+      await c.env.Bucket.put(objectKey(id), JSON.stringify(body.db), {
+        httpMetadata: { contentType: "application/json" },
+        customMetadata: { updatedAt },
+      });
 
       return c.json({ updatedAt });
     },
