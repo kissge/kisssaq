@@ -45,6 +45,7 @@ function App() {
     setFolders,
     setGenres,
     changeUserID,
+    ensureSynced,
   } = useDatabase(unlocked);
   const [checked, setChecked] = useState<number[]>([]);
   const [activeFolder, setActiveFolder] = useLocalStorage<FolderID | null>("activeFolder", null);
@@ -527,6 +528,7 @@ function App() {
         <button
           onClick={() => {
             if (unlocked) {
+              void ensureSynced();
               syncDialogRef.current?.showModal();
             } else {
               toast.error("クラウド同期を利用するためには、機能アンロックが必要です。", {

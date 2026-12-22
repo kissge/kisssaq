@@ -214,25 +214,75 @@ export function useDatabase(unlocked: boolean) {
     writeLocalDatabase(updated);
 
     if (unlocked) {
-      const request = ++syncRequest.current;
-      syncTimers.current.forEach(clearTimeout);
-      syncTimers.current = [];
-      setSyncStatus("syncing");
-      void writeRemoteDatabase(updated).then((success) => {
-        if (request === syncRequest.current) {
-          if (!success) {
-            setSyncStatus("idle");
-            return;
-          }
+      pushToRemote(updated);
+    }
+  }
 
-          const showSuccessTimer = setTimeout(() => {
-            if (request === syncRequest.current) {
-              setSyncStatus("synced");
-            }
-          }, 500);
-          syncTimers.current.push(showSuccessTimer);
+  function pushToRemote(updated: StoredDatabase) {
+    const request = ++syncRequest.current;
+    syncTimers.current.forEach(clearTimeout);
+    syncTimers.current = [];
+    setSyncStatus("syncing");
+    void writeRemoteDatabase(updated).then((success) => {
+      if (request === syncRequest.current) {
+        if (!success) {
+          setSyncStatus("idle");
+          return;
         }
-      });
+
+        const showSuccessTimer = setTimeout(() => {
+          if (request === syncRequest.current) {
+            setSyncStatus("synced");
+          }
+        }, 500);
+        syncTimers.current.push(showSuccessTimer);
+      }
+    });
+  }
+
+  async function ensureSynced() {
+    if (!unlocked || loading) {
+      return;
+    }
+
+    const local = readLocalDatabase();
+    try {
+      const response = await apiClient.question[":id"].$get({ param: { id: local.userID } });
+
+      if (response.status === 404) {
+        pushToRemote(local);
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch remote database: ${response.status}`);
+      }
+
+      const remote = await response.json();
+      const remoteUpdatedAt = parseJST(remote.updatedAt);
+      const localUpdatedAt = parseJST(local.updatedAt);
+
+      if (localUpdatedAt > remoteUpdatedAt) {
+        pushToRemote(local);
+      } else if (remoteUpdatedAt > localUpdatedAt) {
+        const selected = {
+          ...local,
+          questions: remote.db.q as Row[],
+          folders: remote.db.f,
+          genres: remote.db.g,
+          updatedAt: remote.updatedAt,
+        };
+        writeLocalDatabase(selected);
+        setDatabase({
+          questions: selected.questions,
+          folders: selected.folders,
+          genres: selected.genres,
+        });
+        toast.success("クラウドから最新のデータを取得しました。");
+      }
+    } catch (error) {
+      console.error("Failed to verify remote database.", error);
+      toast.error("クラウドとの同期状態の確認に失敗しました。");
     }
   }
 
@@ -262,6 +312,7 @@ export function useDatabase(unlocked: boolean) {
     loading,
     syncStatus,
     changeUserID,
+    ensureSynced,
     setQuestions: (value: Row[]) => updateDatabase("questions", value),
     setFolders: (value: string[]) => updateDatabase("folders", value),
     setGenres: (value: string[]) => updateDatabase("genres", value),
