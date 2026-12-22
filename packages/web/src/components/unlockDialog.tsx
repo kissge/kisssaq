@@ -26,7 +26,7 @@ const UnlockDialog = forwardRef<HTMLDialogElement, { onUnlock: () => void }>(fun
       </details>
 
       <p style={{ fontWeight: "bold" }}>
-        一度アンロックすると、kissqとkissSaqの両方で追加機能が利用できるようになります。 👈
+        一度アンロックすると、kissqとkissSaqとkiss4daの全部で追加機能が利用できるようになります。 👈
         とてもすごい
       </p>
 
